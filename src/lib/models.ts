@@ -372,12 +372,12 @@ export const TASK_MIN_TIER: Record<
   },
   "code generation": {
     "must stay frontier": "frontier",
-    "good enough is fine": "frontier",
+    "good enough is fine": "mid",
     "cheapest that works": "mid",
   },
   "agentic/multi-step": {
     "must stay frontier": "frontier",
-    "good enough is fine": "frontier",
+    "good enough is fine": "mid",
     "cheapest that works": "mid",
   },
 };

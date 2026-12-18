@@ -1,6 +1,6 @@
 # Model Quality Tiers & Benchmark Grounding
 
-To ensure every downgrade or routing recommendation is engineering-defensible, TokenTrim maps all 18 supported models into **three quality tiers** (`frontier`, `mid`, `budget`) and sets task-specific minimum eligibility thresholds across the six workload task types.
+To ensure every downgrade or routing recommendation is engineering-defensible, TokenTrim maps all 18 supported models into **three quality tiers** (`frontier`, `mid`, `budget`) and sets task-specific minimum eligibility thresholds across the six workload task types. Quality tier placements are based on public benchmark leaderboards and official provider evaluations—judgment was applied where no direct benchmark matched, and each placement cites a verifiable source.
 
 ## 1. Tier Definitions & Public Benchmark Sources
 
@@ -41,13 +41,14 @@ How TokenTrim determines the **minimum allowed model tier** for a workload line:
 | **`summarisation`** | `frontier` | `mid` | `budget` |
 | **`chat`** | `frontier` | `mid` | `budget` |
 | **`RAG/Q&A`** | `frontier` | `mid` | `budget` |
-| **`code generation`** | `frontier` | `frontier` | `mid` |
-| **`agentic/multi-step`** | `frontier` | `frontier` | `mid` |
+| **`code generation`** | `frontier` | `mid` | `mid` |
+| **`agentic/multi-step`** | `frontier` | `mid` | `mid` |
 
 ---
 
-## 3. Where I Had to Use Judgment
+## 3. Where I Had to Use Judgment & Engineering Assumptions
 
-1. **Protecting Code Generation & Agentic Workflows from Over-Downgrading:** Even when a user selects `"cheapest that works"` for `code generation` or `agentic/multi-step`, TokenTrim refuses to recommend `budget` models (`8B`/nano class) because tool-calling reliability and multi-file code syntax accuracy drop sharply below the `mid` tier in SWE-bench and LiveCodeBench evaluations.
+1. **Protecting Code Generation & Agentic Workflows from Budget-Tier Regressions:** For `code generation` and `agentic/multi-step`, selecting `"good enough is fine"` or `"cheapest that works"` allows downgrading to `mid`-tier models (such as `DeepSeek V3.2`, `Claude Sonnet 5.5`, or `GPT-6.2 Sol`), which retain high SWE-bench and LiveCodeBench accuracy, while blocking `budget` (`8B`/nano) models where tool-calling and multi-file syntax reliability drop sharply.
 2. **Placing `mistral-large-4` and `llama-3.3-70b-versatile` in `mid` Instead of `frontier`:** Although both are the largest flagship models in their respective provider lineups (Mistral and Groq-hosted Llama), their pricing ($0.59–$0.70/1M input) and benchmark scores on multi-step agentic tasks sit closer to `gpt-6.2-sol` and `claude-sonnet-5-5` than to $4–$8/1M frontier models. Putting them in `mid` prevents false "frontier" upgrades while letting them serve as high-value downgrades.
-3. **Conservative Smart-Routing Split Defaults:** Rather than claiming 80% of traffic can be routed to a tiny model, TokenTrim caps default easy-request routing splits by task type (e.g., 50% for `chat` and `RAG/Q&A`, 30% for `summarisation`, and only 15% for `code generation` / `agentic/multi-step`) so engineering teams don't suffer silent quality regressions.
+3. **Conservative Smart-Routing Split & Linear Approximation:** TokenTrim caps default easy-request routing splits by task type (e.g., 70% for `classification/extraction`, 50% for `chat`, 45% for `RAG/Q&A`, 30% for `summarisation`, and 15% for `code generation` / `agentic/multi-step`). Routing savings approximate applying the cheapest `budget` model cost to that easy share rather than modeling per-request token variance.
+4. **Prompt Cache Refresh Cadence:** TokenTrim assumes a repeated system/context prefix refreshes 120 times per month (~every 6 hours), applying `cacheWritePer1M` to `min(requests, 120)` and `cacheReadPer1M` to remaining requests, with a floor guard (`Math.min(base, totalWithCache)`) so low-volume workloads never show negative caching savings.
