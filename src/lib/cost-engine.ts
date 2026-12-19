@@ -164,16 +164,17 @@ function buildTradeOffNote(
   taskType: TaskType
 ): string {
   if (candidate.id === current.id) {
-    return "Your current baseline model; zero migration effort required.";
+    return `Keeps your current ${candidate.name} (${candidate.providerName}) baseline with zero migration effort.`;
   }
   if (TIER_RANK[candidate.qualityTier] < TIER_RANK[current.qualityTier]) {
-    return `Steps down from ${current.qualityTier} to ${candidate.qualityTier} tier—validated for ${taskType}, but verify edge-case prompts before full cutover.`;
+    return `Steps down to ${candidate.name} (${candidate.providerName}, ${candidate.qualityTier} tier)—validated for ${taskType} at $${candidate.inputPer1M}/$${candidate.outputPer1M} per 1M tokens.`;
   }
   if (candidate.provider !== current.provider) {
-    return `Matches or exceeds ${current.qualityTier} quality tier at lower token rates; requires switching SDK/endpoint to ${candidate.providerName}.`;
+    return `Switches to ${candidate.name} (${candidate.providerName}, ${candidate.qualityTier} tier) at $${candidate.inputPer1M}/$${candidate.outputPer1M} per 1M tokens—requires updating API client/SDK.`;
   }
-  return `Same provider (${candidate.providerName}) with lower token pricing and drop-in API compatibility.`;
+  return `Same provider (${candidate.providerName}) upgrade/lateral move to ${candidate.name} with drop-in API compatibility.`;
 }
+
 
 export function optimizeWorkloadLine(
   input: WorkloadLineInput
