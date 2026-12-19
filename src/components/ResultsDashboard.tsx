@@ -15,12 +15,13 @@ export default function ResultsDashboard({
   const [alertEmail, setAlertEmail] = useState("");
   const [ctaSubmitted, setCtaSubmitted] = useState(false);
 
-  const savingsPercent =
+    const savingsPercent =
     report.totalCurrentMonthly > 0
       ? Math.round(
-          (report.totalMonthlySavings / report.totalCurrentMonthly) * 100
-        )
+          (report.totalMonthlySavings / report.totalCurrentMonthly) * 1000
+        ) / 10
       : 0;
+
 
   const totalWithMeterlineSavings = Math.round(
     (report.totalCurrentMonthly - report.totalWithMeterlineMonthly) * 100
