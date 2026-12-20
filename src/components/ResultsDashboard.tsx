@@ -13,19 +13,26 @@ export default function ResultsDashboard({
   onEditInputs,
 }: ResultsDashboardProps) {
   const [alertEmail, setAlertEmail] = useState("");
+  const [ctaSubmitting, setCtaSubmitting] = useState(false);
   const [ctaSubmitted, setCtaSubmitted] = useState(false);
+  const [ctaError, setCtaError] = useState<string | null>(null);
 
-    const savingsPercent =
+  const [shareSlug, setShareSlug] = useState<string | null>(null);
+  const [isSharing, setIsSharing] = useState(false);
+  const [copiedShareUrl, setCopiedShareUrl] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+
+  const savingsPercent =
     report.totalCurrentMonthly > 0
       ? Math.round(
           (report.totalMonthlySavings / report.totalCurrentMonthly) * 1000
         ) / 10
       : 0;
 
-
-  const totalWithMeterlineSavings = Math.round(
-    (report.totalCurrentMonthly - report.totalWithMeterlineMonthly) * 100
-  ) / 100;
+  const totalWithMeterlineSavings =
+    Math.round(
+      (report.totalCurrentMonthly - report.totalWithMeterlineMonthly) * 100
+    ) / 100;
 
   const leverBars = [
     {
@@ -62,10 +69,75 @@ export default function ResultsDashboard({
 
   const maxBarValue = Math.max(1, ...leverBars.map((b) => b.amount));
 
-  function handleCtaSubmit(e: React.FormEvent) {
+  async function ensureShareSlug(): Promise<string | null> {
+    if (shareSlug) return shareSlug;
+    setIsSharing(true);
+    setShareError(null);
+    try {
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ summary: report }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.slug) {
+        setShareError(data.error || "Could not create shareable link.");
+        return null;
+      }
+      setShareSlug(data.slug);
+      return data.slug as string;
+    } catch {
+      setShareError("Network error while creating shareable link.");
+      return null;
+    } finally {
+      setIsSharing(false);
+    }
+  }
+
+  async function handleCopyShareLink() {
+    const slug = await ensureShareSlug();
+    if (!slug) return;
+    const url = `${window.location.origin}/r/${slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedShareUrl(true);
+      setTimeout(() => setCopiedShareUrl(false), 3000);
+    } catch {
+      setCopiedShareUrl(true);
+    }
+  }
+
+  async function handleCtaSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!alertEmail.trim()) return;
-    setCtaSubmitted(true);
+    if (!alertEmail.trim() || ctaSubmitting) return;
+
+    setCtaSubmitting(true);
+    setCtaError(null);
+
+    try {
+      const slug = await ensureShareSlug();
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: alertEmail.trim(),
+          ctaTier: report.ctaTier,
+          monthlySavings: report.totalMonthlySavings,
+          annualSavings: report.totalAnnualSavings,
+          reportSlug: slug,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCtaError(data.error || "Failed to send report email.");
+        return;
+      }
+      setCtaSubmitted(true);
+    } catch {
+      setCtaError("Network error sending report email. Please try again.");
+    } finally {
+      setCtaSubmitting(false);
+    }
   }
 
   return (
@@ -79,10 +151,38 @@ export default function ResultsDashboard({
         >
           ← Edit Workloads &amp; Assumptions
         </button>
-        <span className="text-xs font-medium text-slate-600">
-          Verified 2026 provider list prices • Sequential non-double-counting math
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {shareSlug && (
+            <a
+              href={`/r/${shareSlug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Open /r/{shareSlug} ↗
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            disabled={isSharing}
+            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+          >
+            {isSharing
+              ? "Creating Link..."
+              : copiedShareUrl
+                ? "Copied Privacy-Safe Link ✓"
+                : "Share Public Report Link"}
+          </button>
+        </div>
       </div>
+
+      {shareError && (
+        <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+          {shareError}
+        </p>
+      )}
 
       {/* Hero Headline Savings Card */}
       <div className="rounded-2xl border-2 border-emerald-600 bg-white p-6 shadow-sm sm:p-8">
@@ -179,6 +279,7 @@ export default function ResultsDashboard({
                     }}
                   />
                 </div>
+                                
               </div>
             );
           })}
@@ -192,9 +293,10 @@ export default function ResultsDashboard({
         </h3>
 
         {report.lines.map((line) => {
-          const lineSavings = Math.round(
-            (line.currentMonthlyCost - line.optimizedMonthlyCost) * 100
-          ) / 100;
+          const lineSavings =
+            Math.round(
+              (line.currentMonthlyCost - line.optimizedMonthlyCost) * 100
+            ) / 100;
 
           return (
             <div
@@ -254,7 +356,7 @@ export default function ResultsDashboard({
                           ${opt.monthlyCost.toLocaleString()}/mo
                         </td>
                         <td className="py-2.5 text-slate-600">{opt.tradeOff}</td>
-                                              </tr>
+                      </tr>
                     ))}
                   </tbody>
                 </table>
@@ -263,6 +365,12 @@ export default function ResultsDashboard({
           );
         })}
       </div>
+
+      {ctaError && (
+        <p className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-800">
+          {ctaError}
+        </p>
+      )}
 
       {/* Dynamic CTA Card Based on ctaTier */}
       {report.ctaTier === "high_savings_meterline" && (
@@ -299,15 +407,16 @@ export default function ResultsDashboard({
               />
               <button
                 type="submit"
-                className="rounded-xl bg-emerald-500 px-5 py-3 text-base font-bold text-slate-950 transition hover:bg-emerald-400 focus:ring-2 focus:ring-white focus:outline-none"
+                disabled={ctaSubmitting}
+                className="rounded-xl bg-emerald-500 px-5 py-3 text-base font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50 focus:ring-2 focus:ring-white focus:outline-none"
               >
-                Book 15-Min Architecture Call →
+                {ctaSubmitting ? "Sending..." : "Email Report & Book Call →"}
               </button>
             </form>
           ) : (
             <p className="mt-4 rounded-xl border border-emerald-700 bg-emerald-900/60 p-3.5 text-sm font-medium text-emerald-100">
-              Request received for <strong>{alertEmail}</strong>! A Meterline
-              routing engineer will send calendar slots shortly.
+              Sent! Check <strong>{alertEmail}</strong> for your full savings
+              report and Meterline routing setup link.
             </p>
           )}
         </div>
@@ -347,15 +456,16 @@ export default function ResultsDashboard({
               />
               <button
                 type="submit"
-                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-base font-bold text-white transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                disabled={ctaSubmitting}
+                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-base font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
               >
-                Send Me This Plan
+                {ctaSubmitting ? "Sending..." : "Email Me This Plan"}
               </button>
             </form>
           ) : (
             <p className="mt-4 rounded-xl border border-emerald-300 bg-white p-3.5 text-sm font-medium text-emerald-900">
-              Saved! We&apos;ll send your report and price alerts to{" "}
-              <strong>{alertEmail}</strong>.
+              Sent! Check <strong>{alertEmail}</strong> for your savings report
+              and price alerts.
             </p>
           )}
         </div>
@@ -393,17 +503,17 @@ export default function ResultsDashboard({
                 placeholder="you@company.com"
                 className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
               />
-              <button
+                            <button
                 type="submit"
-                className="rounded-xl bg-slate-900 px-5 py-2.5 text-base font-bold text-white transition hover:bg-slate-800 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                disabled={ctaSubmitting}
+                className="rounded-xl bg-slate-900 px-5 py-2.5 text-base font-bold text-white transition hover:bg-slate-800 disabled:opacity-50 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
               >
-                Notify Me on Price Drops
+                {ctaSubmitting ? "Subscribing..." : "Notify Me on Price Drops"}
               </button>
             </form>
           ) : (
             <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-medium text-slate-800">
-              Subscribed! We&apos;ll alert <strong>{alertEmail}</strong> when
-              model prices drop.
+              Subscribed! Confirmation sent to <strong>{alertEmail}</strong>.
             </p>
           )}
         </div>
@@ -411,4 +521,5 @@ export default function ResultsDashboard({
     </section>
   );
 }
+
 

@@ -11,3 +11,11 @@
 **Learned:** Pinning Vitest v2.1.8 avoids Rolldown cross-platform native binary mismatches between Windows development machines and Ubuntu GitHub Actions runners.
 **Stuck on:** An initial `@rolldown/binding-wasm32-wasi` native module error in Vitest v5, resolved cleanly by pinning `vitest@2.1.8`.
 **Tomorrow:** Build the complete interactive UI (multi-line workload builder, AI review step with highlighted inferred fields, visual savings breakdown chart, and dynamic CTAs) optimized for Mobile Lighthouse 90+ scores.
+
+## Day 3 — 2026-12-20 (Supabase Persistence, Privacy-Safe Share Links, Dynamic OG Card & Resend Email)
+- **What we built:**
+  - Provisioned Supabase Postgres (`reports` and `leads` tables) with strict Row-Level Security (RLS) so shared reports are publicly readable by slug while captured emails remain server-only.
+  - Built `POST /api/reports` to sanitize reports (stripping PII) and issue 10-character shareable slugs (`/r/[slug]`).
+  - Built `src/app/r/[slug]/page.tsx` with dynamic `generateMetadata` (`og:image` and `twitter:card`) and `GET /api/og` rendering dynamic 1200×630 savings preview cards.
+  - Built `POST /api/leads` integrating Supabase lead storage and Resend transactional HTML savings report emails across all 3 dynamic CTA tiers.
+- **Verification:** End-to-end local verification of shareable `/r/[slug]` reports, `/api/og` dynamic preview rendering, Resend email delivery, and `10/10` passing Vitest unit tests.

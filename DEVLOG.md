@@ -11,3 +11,10 @@
 **Learned:** Pinning Vitest v2.1.8 avoids Rolldown cross-platform native binary mismatches between Windows development machines and Ubuntu GitHub Actions runners.
 **Stuck on:** An initial `@rolldown/binding-wasm32-wasi` native module error in Vitest v5, resolved cleanly by pinning `vitest@2.1.8`.
 **Tomorrow:** Build the complete interactive UI (multi-line workload builder, AI review step with highlighted inferred fields, visual savings breakdown chart, and dynamic CTAs) optimized for Mobile Lighthouse 90+ scores.
+
+## Day 3 — Sunday, Dec 20, 2026
+- **Milestone:** Backend persistence, transactional email delivery, and viral social sharing loop complete.
+- **Key Decisions:**
+  - Enforced strict Supabase RLS policies on `leads` with zero `anon` read policies so user email addresses can never be queried client-side, while keeping `reports` stripped of PII for safe public URL sharing (`/r/[slug]`).
+  - Built a dynamic 1200×630 Open Graph preview endpoint at `/api/og` wired to `generateMetadata` on `/r/[slug]` so every shared URL renders exact monthly and annual dollar savings in social link previews.
+- **Next Steps (Day 4):** Deploy TokenTrim to Vercel with production environment variables and run live Lighthouse & social card checks.
