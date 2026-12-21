@@ -3,10 +3,28 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import "./globals.css";
 
+const siteBaseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL || "https://vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteBaseUrl),
   title: "TokenTrim by Meterline — Deterministic LLM API Cost & Routing Optimizer",
   description:
     "Calculate exact monthly & annual LLM API savings across model downgrades, prompt caching, 24h batch APIs, and smart routing using verified 2026 rates.",
+  openGraph: {
+    title: "TokenTrim by Meterline — Deterministic LLM API Cost & Routing Optimizer",
+    description:
+      "Calculate exact monthly & annual LLM API savings across model downgrades, prompt caching, 24h batch APIs, and smart routing.",
+    type: "website",
+    images: [{ url: "/api/og", width: 1200, height: 630, alt: "TokenTrim Savings Preview" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TokenTrim by Meterline — LLM API Cost & Routing Optimizer",
+    description:
+      "Calculate exact monthly & annual LLM API savings across model downgrades, prompt caching, 24h batch APIs, and smart routing.",
+    images: ["/api/og"],
+  },
 };
 
 export default function RootLayout({
