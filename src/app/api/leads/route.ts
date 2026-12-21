@@ -3,12 +3,12 @@ import { Resend } from "resend";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { ReportSummary } from "@/lib/cost-engine";
 
-
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const email = typeof body?.email === "string" ? body.email.trim() : "";
-        const ctaTier = (body?.ctaTier as ReportSummary["ctaTier"]) || "moderate_savings";
+    const ctaTier =
+      (body?.ctaTier as ReportSummary["ctaTier"]) || "moderate_savings";
 
     const monthlySavings =
       typeof body?.monthlySavings === "number" ? body.monthlySavings : 0;
@@ -45,6 +45,11 @@ export async function POST(req: NextRequest) {
     const resendKey = process.env.RESEND_API_KEY;
     if (resendKey) {
       const resend = new Resend(resendKey);
+      const baseUrl =
+        process.env.NEXT_PUBLIC_BASE_URL ||
+        "https://vercel.app";
+      const reportUrl = reportSlug ? `${baseUrl}/r/${reportSlug}` : baseUrl;
+
       const subject =
         ctaTier === "already_efficient"
           ? "TokenTrim: Price-Drop Alerts Enabled for Your LLM Stack"
@@ -59,18 +64,25 @@ export async function POST(req: NextRequest) {
             <p style="margin: 4px 0 0; font-size: 28px; font-weight: 800; color: #059669;">$${monthlySavings.toLocaleString()}/mo</p>
             <p style="margin: 4px 0 0; font-size: 14px; color: #334155;">$${annualSavings.toLocaleString()}/yr annualized</p>
           </div>
+          <p style="margin: 16px 0;">
+            <a href="${reportUrl}" style="display: inline-block; background: #059669; color: #ffffff; text-decoration: none; font-weight: 700; padding: 10px 18px; border-radius: 8px;">View Full Shareable Report →</a>
+          </p>
           <p style="font-size: 14px; color: #475569;">
             All numbers use verified 2026 provider list prices with sequential non-double-counting across Model Downgrades, Prompt Caching, 24h Batch API, and Smart Routing.
           </p>
         </div>
       `;
 
-      await resend.emails.send({
+      const { error: emailError } = await resend.emails.send({
         from: "TokenTrim <onboarding@resend.dev>",
         to: email,
         subject,
         html,
       });
+
+      if (emailError) {
+        console.warn("Resend sandbox notice:", emailError.message);
+      }
     }
 
     return NextResponse.json({ ok: true }, { status: 201 });
