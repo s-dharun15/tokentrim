@@ -21,6 +21,7 @@ export default function ResultsDashboard({
   const [isSharing, setIsSharing] = useState(false);
   const [copiedShareUrl, setCopiedShareUrl] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
+  const [copiedChecklist, setCopiedChecklist] = useState(false);
 
   const savingsPercent =
     report.totalCurrentMonthly > 0
@@ -107,6 +108,25 @@ export default function ResultsDashboard({
     }
   }
 
+  async function handleCopyMarkdownChecklist() {
+    const linesMd = report.lines
+      .map(
+        (l) =>
+          `- [ ] **${l.label}**: Migrate \`${l.currentModel.name}\` → \`${l.recommendedModel.name}\` ($${l.currentMonthlyCost.toLocaleString()}/mo → $${l.optimizedMonthlyCost.toLocaleString()}/mo)`
+      )
+      .join("\n");
+
+    const md = `## TokenTrim LLM Cost Optimization Plan\n- **Projected Savings:** $${report.totalMonthlySavings.toLocaleString()}/mo ($${report.totalAnnualSavings.toLocaleString()}/yr, ${savingsPercent}% reduction)\n- **Lever Breakdown:** Downgrades $${report.leverTotals.downgrade.toLocaleString()}/mo | Caching $${report.leverTotals.caching.toLocaleString()}/mo | 24h Batch $${report.leverTotals.batch.toLocaleString()}/mo | Smart Routing $${report.leverTotals.routing.toLocaleString()}/mo\n\n### Action Checklist\n${linesMd}`;
+
+    try {
+      await navigator.clipboard.writeText(md);
+      setCopiedChecklist(true);
+      setTimeout(() => setCopiedChecklist(false), 3000);
+    } catch {
+      setCopiedChecklist(true);
+    }
+  }
+
   async function handleCtaSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!alertEmail.trim() || ctaSubmitting) return;
@@ -153,6 +173,14 @@ export default function ResultsDashboard({
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyMarkdownChecklist}
+            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+          >
+            {copiedChecklist ? "Copied Markdown ✓" : "Copy Engineering Checklist"}
+          </button>
+
           {shareSlug && (
             <a
               href={`/r/${shareSlug}`}
@@ -163,6 +191,7 @@ export default function ResultsDashboard({
               Open /r/{shareSlug} ↗
             </a>
           )}
+
           <button
             type="button"
             onClick={handleCopyShareLink}
@@ -241,7 +270,7 @@ export default function ResultsDashboard({
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500">{lever.hint}</p>
             </div>
-          ))}
+                      ))}
         </div>
       </div>
 
@@ -279,7 +308,6 @@ export default function ResultsDashboard({
                     }}
                   />
                 </div>
-                                
               </div>
             );
           })}
@@ -355,7 +383,9 @@ export default function ResultsDashboard({
                         <td className="py-2.5 pr-4 font-mono font-semibold text-emerald-800">
                           ${opt.monthlyCost.toLocaleString()}/mo
                         </td>
-                        <td className="py-2.5 text-slate-600">{opt.tradeOff}</td>
+                        <td className="py-2.5 text-slate-600">
+                          {opt.tradeOff}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -470,8 +500,7 @@ export default function ResultsDashboard({
           )}
         </div>
       )}
-
-      {report.ctaTier === "already_efficient" && (
+            {report.ctaTier === "already_efficient" && (
         <div className="rounded-2xl border border-slate-300 bg-white p-6 shadow-xs sm:p-8">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
             Honest Assessment (&lt;$50/mo Potential Savings)
@@ -503,7 +532,7 @@ export default function ResultsDashboard({
                 placeholder="you@company.com"
                 className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
               />
-                            <button
+              <button
                 type="submit"
                 disabled={ctaSubmitting}
                 className="rounded-xl bg-slate-900 px-5 py-2.5 text-base font-bold text-white transition hover:bg-slate-800 disabled:opacity-50 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
@@ -521,5 +550,6 @@ export default function ResultsDashboard({
     </section>
   );
 }
+
 
 

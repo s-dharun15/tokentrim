@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import Link from "next/link";
+import Logo from "@/components/Logo";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
-
 export const metadata: Metadata = {
-  title: "TokenTrim — LLM API Cost Optimizer by Meterline",
+  title: "TokenTrim by Meterline — Deterministic LLM API Cost & Routing Optimizer",
   description:
-    "Cut your monthly OpenAI, Anthropic, Gemini, Mistral, DeepSeek, and Llama API spend without sacrificing model quality.",
+    "Calculate exact monthly & annual LLM API savings across model downgrades, prompt caching, 24h batch APIs, and smart routing using verified 2026 rates.",
 };
 
 export default function RootLayout({
@@ -17,38 +16,36 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${inter.className} min-h-screen bg-slate-50 text-slate-900 antialiased`}
-      >
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <div
-                aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 font-bold text-white shadow-xs"
-              >
-                T
-              </div>
-              <div>
-                <span className="text-lg font-bold tracking-tight text-slate-900">
-                  TokenTrim
-                </span>
-                <span className="ml-2 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                  by Meterline
-                </span>
-              </div>
-            </div>
-            <p className="hidden text-xs font-medium text-slate-600 sm:block">
-              Deterministic LLM Cost &amp; Routing Calculator
-            </p>
+      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <Link
+              href="/"
+              className="rounded-lg focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+              aria-label="TokenTrim Home"
+            >
+              <Logo />
+            </Link>
+
+            <span className="hidden text-xs font-semibold text-slate-600 sm:inline">
+              Verified 2026 Rates • Zero Double-Counting
+            </span>
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
+        <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+          {children}
+        </main>
 
-        <footer className="mt-16 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-600">
-          TokenTrim — Built for Meterline. Published token prices verified
-          against official provider docs.
+        <footer className="mt-16 border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-600">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <p className="font-semibold text-slate-800">
+              TokenTrim by Meterline — Deterministic LLM Spend &amp; Routing Calculator
+            </p>
+            <p className="mt-1 text-slate-500">
+              All savings modeled sequentially using verified 2026 provider list prices.
+            </p>
+          </div>
         </footer>
       </body>
     </html>
