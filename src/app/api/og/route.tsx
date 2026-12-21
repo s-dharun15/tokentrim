@@ -7,6 +7,10 @@ export async function GET(req: NextRequest) {
   const annual = searchParams.get("annual") || "165,968";
   const pct = searchParams.get("pct") || "99";
   const linesCount = searchParams.get("lines") || "3";
+  const workloadLabel =
+    linesCount === "1"
+      ? "PROJECTED SAVINGS ACROSS 1 AI WORKLOAD"
+      : `PROJECTED SAVINGS ACROSS ${linesCount} AI WORKLOADS`;
 
   return new ImageResponse(
     (
@@ -18,56 +22,65 @@ export async function GET(req: NextRequest) {
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: "#064e3b",
-          backgroundImage:
-            "linear-gradient(135deg, #065f46 0%, #064e3b 55%, #022c22 100%)",
           color: "#ffffff",
           padding: "56px 64px",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <div style={{ display: "flex", alignItems: "center" }}>
           <div
             style={{
+              display: "flex",
               backgroundColor: "#10b981",
               color: "#022c22",
               fontWeight: 800,
               fontSize: "24px",
               padding: "8px 18px",
               borderRadius: "10px",
+              marginRight: "16px",
             }}
           >
             TokenTrim
           </div>
-          <span style={{ fontSize: "22px", color: "#a7f3d0" }}>
+          <div style={{ display: "flex", fontSize: "22px", color: "#a7f3d0" }}>
             Deterministic LLM API Cost &amp; Routing Report
-          </span>
+          </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <span
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div
             style={{
+              display: "flex",
               fontSize: "22px",
-              textTransform: "uppercase",
               letterSpacing: "2px",
               color: "#6ee7b7",
               fontWeight: 700,
+              marginBottom: "12px",
             }}
           >
-            Projected Savings Across {linesCount} AI{" "}
-            {linesCount === "1" ? "Workload" : "Workloads"}
-          </span>
+            {workloadLabel}
+          </div>
           <div
             style={{
+              display: "flex",
               fontSize: "84px",
               fontWeight: 900,
               lineHeight: 1.05,
               color: "#ffffff",
+              marginBottom: "12px",
             }}
           >
-            Save ${monthly}/mo
+            {`Save $${monthly}/mo`}
           </div>
-          <div style={{ fontSize: "34px", color: "#d1fae5", fontWeight: 600 }}>
-            ${annual}/yr saved ({pct}% cost reduction)
+          <div
+            style={{
+              display: "flex",
+              fontSize: "34px",
+              color: "#d1fae5",
+              fontWeight: 600,
+            }}
+          >
+            {`$${annual}/yr saved (${pct}% cost reduction)`}
           </div>
         </div>
 
@@ -76,16 +89,18 @@ export async function GET(req: NextRequest) {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid rgba(167, 243, 208, 0.25)",
+            borderTop: "1px solid #34d399",
             paddingTop: "24px",
             fontSize: "20px",
             color: "#a7f3d0",
           }}
         >
-          <span>Model Downgrades • Prompt Caching • 24h Batch • Smart Routing</span>
-          <span style={{ fontWeight: 700, color: "#ffffff" }}>
+          <div style={{ display: "flex" }}>
+            Model Downgrades • Prompt Caching • 24h Batch • Smart Routing
+          </div>
+          <div style={{ display: "flex", fontWeight: 700, color: "#ffffff" }}>
             Verified 2026 Rates
-          </span>
+          </div>
         </div>
       </div>
     ),

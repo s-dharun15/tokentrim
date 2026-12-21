@@ -57,6 +57,7 @@ export async function generateMetadata({
       title,
       description,
       openGraph: {
+        siteName: "TokenTrim",
         title,
         description,
         type: "website",
