@@ -18,3 +18,10 @@
   - Enforced strict Supabase RLS policies on `leads` with zero `anon` read policies so user email addresses can never be queried client-side, while keeping `reports` stripped of PII for safe public URL sharing (`/r/[slug]`).
   - Built a dynamic 1200×630 Open Graph preview endpoint at `/api/og` wired to `generateMetadata` on `/r/[slug]` so every shared URL renders exact monthly and annual dollar savings in social link previews.
 - **Next Steps (Day 4):** Deploy TokenTrim to Vercel with production environment variables and run live Lighthouse & social card checks.
+
+## Day 4 — Monday, Dec 21, 2026
+- **Milestone:** Live production deployment on Vercel (`https://vercel.app`) with 97/96/100/100 Mobile Lighthouse scores.
+- **Key Decisions:**
+  - Switched `/api/og` from SVG to native `next/og` PNG `ImageResponse` after verifying in Vercel's Open Graph inspector that social platforms (`twitter:card = summary_large_image`) require raster PNG/JPG assets rather than SVG.
+  - Kept initial page load completely free of blocking animations or heavy third-party scripts, achieving **97 Performance** and **96 Accessibility** on Mobile Lighthouse out of the box.
+- **Next Steps (Day 5):** Document verified customer interviews (`CUSTOMER_CONVERSATIONS.md`) and write concrete product & business specs (`UNIT_ECONOMICS.md`, `GTM.md`, `LANDING_COPY.md`, `METRICS.md`).

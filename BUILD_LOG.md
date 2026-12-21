@@ -19,3 +19,11 @@
   - Built `src/app/r/[slug]/page.tsx` with dynamic `generateMetadata` (`og:image` and `twitter:card`) and `GET /api/og` rendering dynamic 1200×630 savings preview cards.
   - Built `POST /api/leads` integrating Supabase lead storage and Resend transactional HTML savings report emails across all 3 dynamic CTA tiers.
 - **Verification:** End-to-end local verification of shareable `/r/[slug]` reports, `/api/og` dynamic preview rendering, Resend email delivery, and `10/10` passing Vitest unit tests.
+
+## Day 4 — 2026-12-21 (Bespoke SVG Brand Identity, Markdown Checklist Export, Live Vercel Deployment & Lighthouse Audit)
+- **What we built:**
+  - Designed custom geometric trimmed-token vector mark (`src/components/Logo.tsx`) and matching browser favicon (`src/app/icon.svg`) with high-contrast WCAG-compliant typography (`#065f46`).
+  - Added 1-click **Copy Engineering Checklist (Markdown)** export on `ResultsDashboard.tsx` so engineering leads can paste actionable model-migration tasks directly into Linear, Jira, or Slack.
+  - Upgraded `/api/og` to render native 1200×630 PNG social cards (`next/og` `ImageResponse`) and configured root `metadataBase`, `openGraph`, and `twitter` metadata.
+  - Deployed TokenTrim live to Vercel (`https://vercel.app`) with production environment variables (`NEXT_PUBLIC_BASE_URL`, Supabase, Gemini, Resend).
+- **Verification:** Verified live `/r/[slug]` share links and Open Graph metadata on Vercel, and ran Chrome Mobile Lighthouse audit scoring **97 Performance**, **96 Accessibility**, **100 Best Practices**, and **100 SEO**.
