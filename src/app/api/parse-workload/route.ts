@@ -114,23 +114,44 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 5. Call Gemini 2.5 Flash with Strict JSON Schema
+    // 5. Call Gemini Flash with Strict JSON Schema + Automatic Model Fallback
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction: WORKLOAD_PARSER_SYSTEM_PROMPT,
-      generationConfig: {
-        responseMimeType: "application/json",
-        // @ts-expect-error Gemini SDK SchemaType structural match
-        responseSchema,
-        temperature: 0.1,
-        maxOutputTokens: 1200,
-      },
-    });
+    const candidateModels = [
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+      "gemini-2.5-flash-lite",
+    ];
 
-    const result = await model.generateContent(
-      `Parse this AI workload description into structured JSON:\n\n${description}`
-    );
+    let result = null;
+    let lastModelError: unknown = null;
+
+    for (const modelName of candidateModels) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          systemInstruction: WORKLOAD_PARSER_SYSTEM_PROMPT,
+          generationConfig: {
+            responseMimeType: "application/json",
+            // @ts-expect-error Gemini SDK SchemaType structural match
+            responseSchema,
+            temperature: 0.1,
+            maxOutputTokens: 1200,
+          },
+        });
+
+        result = await model.generateContent(
+          `Parse this AI workload description into structured JSON:\n\n${description}`
+        );
+        break;
+      } catch (err) {
+        lastModelError = err;
+        console.warn(`Gemini model ${modelName} failed, trying fallback:`, err);
+      }
+    }
+
+    if (!result) {
+      throw lastModelError ?? new Error("All Gemini fallback models failed.");
+    }
 
     const responseText = result.response.text();
     const usage = result.response.usageMetadata;
