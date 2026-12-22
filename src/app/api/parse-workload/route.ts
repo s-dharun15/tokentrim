@@ -114,12 +114,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 5. Call Gemini Flash with Strict JSON Schema + Automatic Model Fallback
+    // 5. Call Gemini 3.5 Flash-Lite with Strict JSON Schema + Automatic Model Fallback
     const genAI = new GoogleGenerativeAI(apiKey);
     const candidateModels = [
-      "gemini-2.5-flash",
-      "gemini-2.0-flash",
-      "gemini-2.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3-flash",
     ];
 
     let result = null;

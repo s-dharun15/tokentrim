@@ -1,75 +1,39 @@
-# LLM Prompts & Schema Validation (`PROMPTS.md`)
+# AI Intake Prompts, Structured Output & Guardrails
 
-TokenTrim uses an LLM **only once** in the user flow: to parse a plain-English workload description into structured JSON before handing off to our deterministic TypeScript cost engine. Users can also bypass AI intake completely and work in manual mode.
+TokenTrim uses **Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`)** strictly as an **optional plain-English intake parser**. All pricing calculations, lever savings, and model recommendations remain **100% deterministic** inside `src/lib/cost-engine.ts`.
 
-## 1. Production System Prompt (`gemini-2.5-flash`)
+---
+
+## 1. Model Configuration & Safety Guardrails
+
+* **Primary Model:** `gemini-3.5-flash-lite` (with automatic fallback to `gemini-3.5-flash` and `gemini-3-flash`)
+* **Temperature:** `0.1` (low variance for deterministic schema extraction)
+* **Max Output Tokens:** `1,200`
+* **Output Format:** `application/json` enforced via Gemini `responseSchema` + server-side Zod validation (`src/lib/intake-schema.ts`)
+* **Input Length Cap:** `1,500` characters (`MAX_INPUT_CHARS`)
+* **Abuse & Cost Guards:**
+  * Per-IP rate limiter (`src/lib/rate-limit.ts`) returning HTTP `429` with `fallbackToManual: true`
+  * Hard **\$5.00/day** global AI spend cap returning HTTP `503` with `fallbackToManual: true`
+  * Zero-crash graceful fallback to the manual workload builder on any network, quota, or schema error
+
+---
+
+## 2. Production System Prompt (`WORKLOAD_PARSER_SYSTEM_PROMPT`)
 
 ```text
-You are TokenTrim's structured workload parser. Convert a developer's plain-English description of their LLM API usage into a strict JSON object containing 1 to 10 workload lines.
+You are TokenTrim's structured LLM workload parser. Your ONLY job is to convert a user's plain-English description of their AI application or API usage into a strict JSON array of workload lines matching our verified 2026 model catalog.
 
-SUPPORTED MODEL IDs (use ONLY these exact IDs; map common aliases like "GPT-4" or "GPT-4o" to "gpt-6.3-astra", "GPT-4o-mini" to "gpt-6-luna", "Claude Sonnet" to "claude-sonnet-5-5", "Claude Opus" to "claude-opus-5-5", "Claude Haiku" to "claude-haiku-5-5", "Gemini Pro" to "gemini-4-neon", "Gemini Flash" to "gemini-2.5-flash-lite", "DeepSeek" to "deepseek-v3.2", "Llama 70B" to "llama-3.3-70b-versatile", "Llama 8B" to "llama-3.1-8b-instant"):
-<18 supported model IDs injected from src/lib/models.ts>
-
-ALLOWED taskType VALUES (exact strings only):
-- "chat"
-- "classification/extraction"
-- "summarisation"
-- "code generation"
-- "RAG/Q&A"
-- "agentic/multi-step"
-
-ALLOWED qualityRequirement VALUES (exact strings only):
-- "must stay frontier"
-- "good enough is fine"
-- "cheapest that works"
-
-RULES:
-1. Extract every distinct AI feature/endpoint mentioned by the user as its own line item (with a short, clear "label" and unique "id" like "line-1", "line-2").
-2. If the user does NOT explicitly state a number (e.g., avgInputTokens, avgOutputTokens, repeatedPrefixShare, batchableShare, or qualityRequirement), make a realistic engineering estimate AND include that exact field name inside the "inferredFields" array so the UI highlights it for human review.
-3. Convert daily/weekly traffic to monthly requests (multiply daily by 30).
-4. repeatedPrefixShare and batchableShare must be decimals between 0 and 1 (e.g., 50% -> 0.5).
-5. Return ONLY valid JSON matching the exact schema—no markdown fences, no commentary outside JSON.
+Rules:
+1. Extract 1 to 10 distinct workload lines from the user's description.
+2. Map each workload's model to the closest exact `modelId` from our supported 2026 catalog (e.g., `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6-luna`, `claude-opus-5.5`, `claude-sonnet-5.5`, `claude-haiku-5.5`, `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-2.5-flash-lite`, `mistral-large-4`, `mistral-5-flash`, `mistral-5-nano`, `deepseek-v4-pro`, `deepseek-v3.2`, `deepseek-flash`, `llama-3.3-70b-groq`, `llama-4-scout-17b-groq`, `llama-3.1-8b-instant-groq`).
+3. If the user provides total monthly tokens instead of requests/month, derive reasonable `requestsPerMonth`, `avgInputTokens`, and `avgOutputTokens` whose product matches their stated volume.
+4. Any field not explicitly stated by the user (such as `avgOutputTokens`, `qualityRequirement`, `repeatedPrefixShare`, or `batchableShare`) MUST be conservatively estimated AND listed by exact field name inside `inferredFields` so the UI highlights it in amber for user review.
+5. Never invent pricing numbers or savings math—output only structured workload parameters.
 ```
 
-## 2. Strict Validation Schema (`src/lib/intake-schema.ts`)
+---
 
-Every AI response is parsed and validated server-side with **Zod** (`ParsedWorkloadResponseSchema`) before returning to the client:
+## 3. Prompt Iteration & Evolution
 
-```typescript
-export const ParsedWorkloadLineSchema = z.object({
-  id: z.string().min(1),
-  label: z.string().min(1).max(120),
-  modelId: z.string().refine((id) => Boolean(MODEL_MAP[id]), {
-    message: "Unsupported modelId returned by AI intake",
-  }),
-  requestsPerMonth: z.number().min(0).max(10_000_000_000),
-  avgInputTokens: z.number().min(1).max(10_000_000),
-  avgOutputTokens: z.number().min(1).max(10_000_000),
-  taskType: z.enum([
-    "chat",
-    "classification/extraction",
-    "summarisation",
-    "code generation",
-    "RAG/Q&A",
-    "agentic/multi-step",
-  ]),
-  qualityRequirement: z.enum([
-    "must stay frontier",
-    "good enough is fine",
-    "cheapest that works",
-  ]),
-  repeatedPrefixShare: z.number().min(0).max(1),
-  batchableShare: z.number().min(0).max(1),
-  inferredFields: z.array(InferredFieldKeyEnum).default([]),
-});
-```
-
-## 3. Failed Prompt Iterations & Fixes
-
-### Iteration 1 (Failed): Free-form JSON without model ID enum constraints
-* **What happened:** When users typed *"We use GPT-4 and Claude Sonnet for 10k chats/day"*, the model returned `"modelId": "gpt-4"` and `"modelId": "claude-3-5-sonnet"`, which failed `MODEL_MAP` lookup in our cost engine and silently fell back to the default model.
-* **Fix:** Injected the exact 18 supported `modelId` strings and explicit alias mappings directly into `WORKLOAD_PARSER_SYSTEM_PROMPT` and added a `.refine((id) => Boolean(MODEL_MAP[id]))` Zod check.
-
-### Iteration 2 (Failed): Percentages returned as `0–100` instead of `0–1`
-* **What happened:** When users wrote *"70% repeated system prompt"*, the LLM occasionally returned `"repeatedPrefixShare": 70` instead of `0.7`, causing Zod validation failures.
-* **Fix:** Added explicit decimal conversion instructions (`"50% -> 0.5"`) in Rule 4 and paired `responseMimeType: "application/json"` with a strict `responseSchema` definition.
+* **v1 (Initial Prototype):** Used free-form JSON prompting without tracking which fields were estimated vs. user-supplied. Users struggled to tell which numbers came from their prompt versus AI defaults.
+* **v2 (Production — Current):** Added strict `responseSchema`, `inferredFields: string[]` tracking, and `assumptionsSummary` so every AI-guessed parameter renders with an amber **`AI-inferred`** badge in `WorkloadBuilder.tsx` for explicit human review before calculation.

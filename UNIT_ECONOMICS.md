@@ -11,7 +11,7 @@ Every calculation runs deterministically on the client/server, invoking external
 | Cost Component | Provider & Tier | Usage Assumption per 1,000 Runs | Cost per 1,000 Runs |
 | :--- | :--- | :--- | ---: |
 | **Frontend & Edge Compute** | Vercel (Hobby / Pro Serverless) | 1,000 page loads + 400 API invocations (~120 ms avg) | $0.08 |
-| **AI Stack Intake Parser** | Google Gemini 2.5 Flash (`gemini-2.5-flash`) | 35% of users paste plain-English stacks (~450 input + 250 output tokens/run) | $0.05 |
+| **AI Stack Intake Parser** | Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) | 35% of users paste plain-English stacks (~450 input + 250 output tokens/run) | $0.05 |
 | **PostgreSQL Storage & Reads** | Supabase Postgres (with RLS) | 300 saved reports (`~2.5 KB` JSONB each) + 900 public report views | $0.02 |
 | **Transactional Email Delivery** | Resend (`@resend.dev` / custom domain) | 180 email reports / price-drop alert signups (`$0.0008/email` at scale) | $0.14 |
 | **Dynamic PNG OG Image Gen** | Next.js `next/og` (`ImageResponse`) | 200 unique social preview renders (cached at CDN edge) | $0.03 |
