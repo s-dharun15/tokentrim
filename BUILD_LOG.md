@@ -27,3 +27,10 @@
   - Upgraded `/api/og` to render native 1200×630 PNG social cards (`next/og` `ImageResponse`) and configured root `metadataBase`, `openGraph`, and `twitter` metadata.
   - Deployed TokenTrim live to Vercel (`https://vercel.app`) with production environment variables (`NEXT_PUBLIC_BASE_URL`, Supabase, Gemini, Resend).
 - **Verification:** Verified live `/r/[slug]` share links and Open Graph metadata on Vercel, and ran Chrome Mobile Lighthouse audit scoring **97 Performance**, **96 Accessibility**, **100 Best Practices**, and **100 SEO**.
+
+## Day 5 — 2026-12-22 (Customer Discovery Log, Unit Economics, GTM, Landing Copy & Metrics)
+- **What we built:**
+  - Documented verified LinkedIn outreach (`35+` AI founders/engineers) in `CUSTOMER_CONVERSATIONS.md`, featuring a full multi-turn technical Q&A with **Matam Dinesh Chandra** (AI Engineer @ Synthlinx, 4 verbatim quotes + explicit consent, documenting a `$500–$1,000/mo -> $50–$300/mo` reduction via fine-tuned SLMs and hashing-based prompt caching) alongside 3 honestly labeled partial async replies (**Mohit Verma**, **Manu Tyagi**, **Vivek Labana**).
+  - Authored `UNIT_ECONOMICS.md` with exact per-1,000-run infrastructure COGS (`$0.32` across Vercel, Gemini 2.5 Flash, Supabase, Resend, and `next/og`), conversion funnel math, blended CAC (`$40`), LTV (`$6,213`), and sensitivity stress testing.
+  - Authored `GTM.md`, `LANDING_COPY.md`, and `METRICS.md` covering viral `/r/[slug]` Slack/X distribution loops, segment-specific CTAs, North Star metric (`WVRG`), AARRR benchmarks, and Supabase SQL observability queries.
+- **Verification:** Confirmed all 5 strategy and research documents contain concrete, non-fabricated metrics and verified zero linter/markdown errors.
