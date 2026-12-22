@@ -65,12 +65,12 @@ function createEmptyLine(
     id: isInitial ? `line-initial-${index}` : `line-${Date.now()}-${index}`,
     label: index === 1 ? "Primary AI Feature" : `AI Feature #${index}`,
     modelId: "gpt-6.3-astra",
-    requestsPerMonth: 100000,
-    avgInputTokens: 1200,
-    avgOutputTokens: 350,
+    requestsPerMonth: 0,
+    avgInputTokens: 0,
+    avgOutputTokens: 0,
     taskType: "chat",
     qualityRequirement: "good enough is fine",
-    repeatedPrefixShare: 0.5,
+    repeatedPrefixShare: 0,
     batchableShare: 0,
     inferredFields: [],
   };
@@ -133,21 +133,16 @@ export default function WorkloadBuilder({ onCalculate }: WorkloadBuilderProps) {
   ]);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
-  useEffect(() => {
+    useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setLines(parsed);
-        }
-      }
+      window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       // Ignore storage errors
     } finally {
       setHydrated(true);
     }
   }, []);
+
 
   useEffect(() => {
     if (!hydrated) return;
@@ -302,7 +297,14 @@ export default function WorkloadBuilder({ onCalculate }: WorkloadBuilderProps) {
 
             <button
               type="button"
-              onClick={() => setAiEnabled((prev) => !prev)}
+              onClick={() => {
+  setAiEnabled((prev) => !prev);
+  setLines([createEmptyLine(1, true)]);
+  setPlainText("");
+  setAiMessage(null);
+  setNeedsReview(false);
+}}
+
               aria-pressed={!aiEnabled}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
             >
