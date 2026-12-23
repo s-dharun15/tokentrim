@@ -4,23 +4,34 @@ import Logo from "@/components/Logo";
 import "./globals.css";
 
 const siteBaseUrl =
-  process.env.NEXT_PUBLIC_BASE_URL || "https://vercel.app";
+  process.env.NEXT_PUBLIC_BASE_URL || "https://tokentrim-flame-xi.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteBaseUrl),
-  title: "TokenTrim by Meterline — Deterministic LLM API Cost & Routing Optimizer",
+  title: {
+    default: "TokenTrim — Cut LLM API Spend by 50–90% in Seconds",
+    template: "%s | TokenTrim",
+  },
   description:
     "Calculate exact monthly & annual LLM API savings across model downgrades, prompt caching, 24h batch APIs, and smart routing using verified 2026 rates.",
   openGraph: {
-    title: "TokenTrim by Meterline — Deterministic LLM API Cost & Routing Optimizer",
+    siteName: "TokenTrim by Meterline",
+    title: "TokenTrim — Cut LLM API Spend by 50–90% in Seconds",
     description:
       "Calculate exact monthly & annual LLM API savings across model downgrades, prompt caching, 24h batch APIs, and smart routing.",
     type: "website",
-    images: [{ url: "/api/og", width: 1200, height: 630, alt: "TokenTrim Savings Preview" }],
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "TokenTrim LLM API Savings Calculator Preview",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TokenTrim by Meterline — LLM API Cost & Routing Optimizer",
+    title: "TokenTrim — Cut LLM API Spend by 50–90% in Seconds",
     description:
       "Calculate exact monthly & annual LLM API savings across model downgrades, prompt caching, 24h batch APIs, and smart routing.",
     images: ["/api/og"],
