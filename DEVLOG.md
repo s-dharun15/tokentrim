@@ -21,7 +21,7 @@
 
 ## Day 4 - 2026-12-21
 **Hours worked:** 3
-**Shipped today:** Designed custom geometric trimmed-token SVG brand logo (`src/components/Logo.tsx`) and favicon (`src/app/icon.svg`), added 1-click Markdown Engineering Checklist export, upgraded `/api/og` to Satori-compliant 1200×630 PNG `ImageResponse`, deployed live to Vercel (`https://vercel.app`), and verified Mobile Lighthouse (`97 Performance`, `96 Accessibility`, `100 Best Practices`, `100 SEO`) and OpenGraph.xyz (`0 errors`).
+**Shipped today:** Designed custom geometric trimmed-token SVG brand logo (`src/components/Logo.tsx`) and favicon (`src/app/icon.svg`), added 1-click Markdown Engineering Checklist export, upgraded `/api/og` to Satori-compliant 1200×630 PNG `ImageResponse`, deployed live to Vercel (`https://tokentrim-flame-xi.vercel.app`), and verified Mobile Lighthouse (`97 Performance`, `96 Accessibility`, `100 Best Practices`, `100 SEO`) and OpenGraph.xyz (`0 errors`).
 **Learned:** Social platforms (`twitter:card = summary_large_image`) require raster PNG/JPG assets rather than SVG, and Satori `ImageResponse` requires explicit `display: "flex"` on every multi-child container to avoid 500 cold-start errors.
 **Stuck on:** An initial `Internal Server Error` on `/api/og` in OpenGraph.xyz due to nested `<div>` nodes missing explicit `display: "flex"`, resolved immediately by enforcing strict flexbox containers.
 **Tomorrow:** Document verified LinkedIn customer outreach (`CUSTOMER_CONVERSATIONS.md`) and write concrete product & business specs (`UNIT_ECONOMICS.md`, `GTM.md`, `LANDING_COPY.md`, `METRICS.md`).
@@ -32,3 +32,11 @@
 **Learned:** Grounding unit economics (`$0.32` COGS per 1,000 runs, `$40` blended CAC, `$6,213` LTV) and SQL observability queries directly in actual production schema and real practitioner numbers (`$500–$1,000/mo` reduced to `$50–$300/mo`) makes strategy docs concrete and credible.
 **Stuck on:** Ensuring asynchronous LinkedIn replies were documented transparently without inflating short responses into full interviews, resolved by explicitly separating the full 4-quote interview from partial async replies.
 **Tomorrow:** Write `ARCHITECTURE.md` (with Mermaid system diagram) and `RETRO.md`, record a 60-second screen walkthrough video, add live screenshots to `README.md`, and submit 24 hours ahead of the Dec 24 deadline.
+
+
+## Day 6 - 2026-12-23
+**Hours worked:** 2.5
+**Shipped today:** Completed `ARCHITECTURE.md` and `RETRO.md`, recorded end-to-end Loom screen walkthrough (`https://www.loom.com/share/497fc2dabd544a9db51d9b3f3044c89b`), optimized OpenGraph title length & `siteName` (`0` errors, `12/12` checks), added 4 live product and OpenGraph verification screenshots (`docs/screenshots/`), and published final `README.md` with live Vercel URL (`https://tokentrim-flame-xi.vercel.app/`), zero-PII sample report (zero-PII sample report (`https://tokentrim-flame-xi.vercel.app/r/8037ea95bc`)), quick start, and 5 key decisions.
+**Learned:** Documenting exact trade-offs alongside live production telemetry (97/96/100/100 Mobile Lighthouse, 0 OpenGraph errors, and 10/10 passing CI tests) provides clear, verifiable proof of engineering rigor.
+**Stuck on:** Windows desktop microphone access permissions for the Loom Chrome extension, resolved cleanly via Windows microphone privacy settings.
+**Tomorrow:** Final checks + submit Internshala + Google Form 24 hours ahead of the December 24 deadline.
